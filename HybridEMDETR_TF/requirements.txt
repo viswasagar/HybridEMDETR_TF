@@ -1,0 +1,11 @@
+# Python 3.10-3.12.  GPU: on Linux/WSL2 use  pip install "tensorflow[and-cuda]>=2.16"
+tensorflow>=2.16        # Keras 3 is required
+tensorboard
+numpy
+scipy
+pyyaml
+pillow
+opencv-python
+matplotlib
+pycocotools
+tqdm

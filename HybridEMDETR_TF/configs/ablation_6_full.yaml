@@ -1,0 +1,14 @@
+_base_: base.yaml
+
+# All modules enabled — identical to base.yaml but explicit
+ablation:
+  use_hex_dwsp: true
+  use_lcnr_head: true
+  use_feature_boosting: true
+  use_adaptive_suppression: true
+  use_query_seeding: true
+  use_preaux_loss: true
+
+train:
+  checkpoint_dir: D:/HybridEMDETR_TF/checkpoints/ablation_6_full
+  log_dir: D:/HybridEMDETR_TF/logs/ablation_6_full

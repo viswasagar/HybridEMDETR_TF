@@ -1,0 +1,13 @@
+_base_: base.yaml
+
+ablation:
+  use_hex_dwsp: false
+  use_lcnr_head: false
+  use_feature_boosting: false
+  use_adaptive_suppression: false
+  use_query_seeding: false
+  use_preaux_loss: false
+
+train:
+  checkpoint_dir: D:/HybridEMDETR_TF/checkpoints/ablation_1_baseline
+  log_dir: D:/HybridEMDETR_TF/logs/ablation_1_baseline

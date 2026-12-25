@@ -1,0 +1,82 @@
+# Base configuration — Hybrid EM-DETR for Infrared Gas Leak Detection
+
+dataset:
+  root: D:/PRO_DATASETS/IIGDataset/IIGDataset
+  img_root: D:/PRO_DATASETS/IIGDataset/IIGDataset/coco
+  train_ann: D:/PRO_DATASETS/IIGDataset/IIGDataset/coco/annotations/all_train.json
+  test_ann: D:/PRO_DATASETS/IIGDataset/IIGDataset/coco/annotations/all_test.json
+  lcnr_cache: D:/HybridEMDETR_TF/data/lcnr_cache.json
+  stats_file: D:/HybridEMDETR_TF/data/dataset_stats.json
+  num_classes: 1
+  val_split: 0.1
+  val_seed: 42
+  image_size: 320
+  orig_height: 240
+  orig_width: 320
+  category_name: smoke
+  # TF port: build the LCNR target map from the AUGMENTED boxes so it flips together with the image.
+  # false = reproduce the original PyTorch behaviour (target map built from un-flipped boxes).
+  lcnr_target_follows_flip: true
+
+model:
+  hidden_dim: 256
+  num_queries: 100
+  num_seeded_queries: 30
+  num_decoder_layers: 4
+  num_heads: 8
+  ffn_dim: 1024
+  dropout: 0.1
+  backbone: resnet50
+  pretrained_backbone: true
+  freeze_backbone_layers: 2
+  # TF port: Keras ResNet50 ImageNet weights expect 0..255-scale input; this rescales the
+  # dataset-normalised input (~unit variance) to that range.  1.0 disables it.
+  backbone_input_scale: 57.63
+  # Hex-DWSP
+  hex_dwsp_rank: 128
+  # SCASM suppression
+  rho_min: 0.5
+  rho_max: 0.9
+  # Feature boosting
+  alpha: 1.0
+  # LCNR head
+  lcnr_tau: 0.3
+  # Feature map size for LCNR target (S3* spatial dim)
+  feature_map_size: 5
+
+train:
+  epochs: 100
+  batch_size: 4
+  num_workers: 4
+  lr: 1.0e-4
+  backbone_lr: 1.0e-5
+  weight_decay: 1.0e-4
+  warmup_steps: 500
+  grad_clip: 0.1
+  eta_min: 1.0e-7            # final LR of the cosine schedule
+  grad_accum_steps: 2
+  mixed_precision: true      # only used when a GPU is present (float16 + dynamic loss scaling)
+  checkpoint_dir: D:/HybridEMDETR_TF/checkpoints
+  log_dir: D:/HybridEMDETR_TF/logs
+  save_every: 10
+  eval_every: 5
+  seed: 42
+
+loss:
+  lambda_lcnr: 0.5
+  lambda_cls: 1.0
+  lambda_bbox: 1.0
+  lambda_giou: 1.0
+  lambda_preaux: 1.0
+  cost_cls: 1.0
+  cost_bbox: 5.0
+  cost_giou: 2.0
+
+# Ablation flags — all True = full model
+ablation:
+  use_hex_dwsp: true
+  use_lcnr_head: true
+  use_feature_boosting: true
+  use_adaptive_suppression: true
+  use_query_seeding: true
+  use_preaux_loss: true
